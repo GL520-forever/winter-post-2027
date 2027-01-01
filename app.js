@@ -533,3 +533,64 @@ async function displayPrint(step){
     if(index===state.printIndex)preview.removeAttribute('aria-busy')
   }
 }
+
+export async function collectBook(book,onProgress=()=>{},parts=[]){
+  const todo=Array.from({length:book.parts},(_,i)=>i).filter(i=>!parts[i]).values()
+  let received=parts.filter(Boolean).length
+  async function load(i){
+    for(let n=0;n<4;n++){
+      const controller=new AbortController()
+      const timer=setTimeout(()=>controller.abort(),60000)
+      try{
+        const r=await fetch(book.url+'/'+i,{referrerPolicy:'no-referrer',signal:controller.signal,redirect:'error'})
+        if(!r.ok)throw Object.assign(Error('读取失败'),{status:r.status})
+        const part=await r.blob()
+        if(part.size!==Math.min(1800000,book.bytes-1800000*i))throw Error('文件不完整')
+        parts[i]=part
+        onProgress(Math.floor(100*++received/book.parts))
+        return
+      }catch(err){
+        if(err.status===403||n===3)throw err
+        await new Promise(resolve=>setTimeout(resolve,700*2**n))
+      }finally{clearTimeout(timer)}
+    }
+  }
+  let error
+  await Promise.all(Array.from({length:3},async()=>{
+    for(const i of todo){
+      if(error)break
+      try{await load(i)}catch(e){error=e}
+    }
+  }))
+  if(error)throw error
+  const file=new Blob(parts,{type:book.format==='pdf'?'application/pdf':'application/epub+zip'})
+  if(file.size!==book.bytes)throw Error('请再试一次')
+  return file
+}
+
+const bookTransfers=new Map()
+page.addEventListener('click',async e=>{
+  const link=e.target.closest('a.getBook')
+  if(!link)return
+  const book=g.selection.volumes.find(b=>b.url===link.href)
+  if(!book||book.parts<=1)return
+  e.preventDefault()
+  let state=bookTransfers.get(book.url)
+  if(state?.busy)return toast('正在下载，请稍候。')
+  if(!state){state={parts:[]};bookTransfers.set(book.url,state)}
+  state.busy=true
+  const label=link.querySelector('span')
+  const show=text=>{label.textContent=text;link.setAttribute('aria-label',text+'《'+book.title+'》')}
+  show('准备中')
+  try{
+    const blob=await collectBook(book,p=>show(p+'%'),state.parts)
+    link.href=URL.createObjectURL(blob)
+    show('再保存')
+    link.click()
+    toast('文件已备好。如未自动下载，请点「再保存」。')
+    bookTransfers.delete(book.url)
+  }catch(err){
+    show('重试')
+    toast(err.status===403?'下载已过期，请重新拆信。':'下载中断了，点重试可接着下载。')
+  }finally{state.busy=false}
+})
