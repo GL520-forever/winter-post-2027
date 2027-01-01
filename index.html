@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://jllvcbogwzdljvjgrlrz.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2047">
+<title>冬日邮局 · 给你的新年礼物</title>
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="assets/winter.webp" as="image">
+<link rel="preload" href="assets/brush.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="opening">
+<section id="overture" aria-label="新年烟花秀">
+<canvas id="fireworkSky" role="img" aria-label="绚烂的烟花在雪村上空绽放，拼出「2027，新年快乐」"></canvas>
+<button id="skipShow">跳过 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6m8-12 7 6-7 6"/></svg></button>
+</section>
+<div id="scene" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+<a class="brand" href="./" id="home"><img width="46" alt="" src="mark.svg">冬日邮局</a>
+<div class="tools">
+<button id="music" class="round" title="播放音乐" aria-label="播放音乐" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.7" rx="3" ry="2.6"/><ellipse cx="17" cy="15.7" rx="3" ry="2.6"/></svg>
+</button>
+<button id="about" class="round" title="关于邮局" aria-label="关于邮局"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8a3.6 3.6 0 0 1 7.1.8c0 3.6-3.6 3.1-3.6 6"/><circle cx="12" cy="19" r=".7" fill="currentColor"/></svg></button>
+</div>
+</header>
+<main>
+<section id="welcome">
+<div class="greeting">
+<svg viewBox="0 0 60 30" aria-hidden="true"><path d="M1 12q30 1 31 3Q29 18 1 12M42 0q1 14 13 15-12 0-14 14 0-13-11-14Q41 14 42 0"/></svg>
+Happy New Year
+<svg viewBox="0 0 60 30" aria-hidden="true"><path d="M1 12q30 1 31 3Q29 18 1 12M42 0q1 14 13 15-12 0-14 14 0-13-11-14Q41 14 42 0"/></svg>
+</div>
+<h1>给你的新年礼物</h1>
+<p class="intro">有一份为你准备的惊喜，等你来拆。</p>
+<form id="open" novalidate>
+<label class="entry">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l4.6-1.1L21 6.5a2 2 0 0 0 0-2.8l-.7-.7a2 2 0 0 0-2.8 0L4.1 16.4 3 21Zm12-15.5L18.5 9M4.3 16.4l3.3 3.3M12 21h9"/></svg>
+<input id="name" aria-label="你的名字" placeholder="请输入你的名字" autocomplete="off" maxlength="24" enterkeyhint="go" required>
+</label>
+<div class="entry" id="phraseEntry" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.7" rx="3" ry="2.6"/><ellipse cx="17" cy="15.7" rx="3" ry="2.6"/></svg>
+<input id="phrase" aria-label="暗语" placeholder="暗语 · 约好的歌名" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="128" enterkeyhint="go">
+<button type="button" id="reveal" aria-label="显示暗语" aria-pressed="false">显示</button>
+</div>
+<button class="primary" id="openButton">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v10h15V11M3 7.5h18V11H3zM12 8v13M12 7.5C1 7.5 5 .8 8.5 3 10 4 12 7.5 12 7.5Zm0 0C23 7.5 19 .8 15.5 3 14 4 12 7.5 12 7.5Z"/></svg>
+拆开礼物
+</button>
+<p id="notice" role="alert"></p>
+</form>
+<p class="fine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C-6 9 6 0 12 8 17-1 30 8 12 21Z"/></svg>只管开心收下，不用回礼哦</p>
+</section>
+<section id="journey" hidden>
+<nav id="chapters" aria-label="选择礼物"></nav>
+<div id="page" tabindex="-1"></div>
+</section>
+</main>
+<dialog id="viewer" aria-label="放大照片">
+<button aria-label="关闭大图" autofocus>×</button>
+<img alt="我们的合照">
+</dialog>
+<dialog id="info">
+<button class="close" aria-label="关闭" autofocus>×</button>
+<h2>冬日邮局</h2>
+<p>今年想送你一点特别的。这里藏着一首诗、我为你挑的书，还有些平常见面没说出口的话。</p>
+<p>点音符，听一听《落雪来信》。点夜空，给自己放一朵烟花。信读到哪里都可以停，不用回礼。</p>
+<p id="examples">想先逛逛？用「小满」或「阿梨」打开示例信，里面的照片和故事都是虚构的。</p>
+<button class="primary" id="understood">去拆信</button>
+<button id="replayShow">再看一次开场烟花</button>
+</dialog>
+<dialog id="wishViewer" aria-label="女书祝福">
+<button class="close" aria-label="收起祝福" autofocus>×</button>
+<div class="wishArt" aria-live="polite"></div>
+<div class="wishNav">
+<button class="turn" aria-label="上一幅女书">‹</button>
+<span></span>
+<a id="saveWish">保存这张</a>
+<button class="turn" aria-label="下一幅女书">›</button>
+</div>
+</dialog>
+<dialog id="songCard" aria-labelledby="songName" aria-describedby="songNote">
+<button class="close" aria-label="收起唱片" autofocus>×</button>
+<div class="recordJacket" aria-hidden="true">
+  <span class="vinyl"></span>
+  <span class="sleeve"><i>冬日邮局</i><b>2027</b></span>
+</div>
+<h2 id="songName"></h2>
+<p id="songNote"></p>
+</dialog>
+<audio id="audio" src="assets/snow.mp3" preload="none" loop></audio>
+<div role="status" id="toast"></div>
+</body>
+</html>

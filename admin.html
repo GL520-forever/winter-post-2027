@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://jllvcbogwzdljvjgrlrz.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬日邮局 · 写信台</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#f9f3e6;color:var(--ink)}
+.top{background:#0b2145 url(assets/winter.webp) 0 18%/cover;color:var(--cream);padding:24px 6vw;display:flex;justify-content:space-between;align-items:center}
+.wrap{max-width:1050px;margin:34px auto;padding:0 5%;display:grid;grid-template-columns:220px 1fr;gap:48px}
+h2{font-size:34px;margin:0 0 20px}h3{font-size:24px;margin:18px 0 12px}
+label{display:block;margin:16px 0;font-weight:600}
+input,select,textarea{display:block;background:white;border:1px solid #ccbba0;border-radius:7px;width:100%;margin:5px 0;padding:9px 12px;font:400 16px/1.5 inherit;color:inherit}
+select,input,textarea{font:400 16px/1.6 sans-serif}textarea{min-height:92px}
+small{display:block;color:#675942;font-weight:400}
+.primary{min-height:46px;font-size:16px;margin:12px 0}
+aside .primary{width:100%}
+#friends{max-height:46vh;overflow:auto;margin-top:8px}
+aside button,article{display:block;text-align:left;padding:12px 8px;border-bottom:1px solid #decbae;width:100%;overflow-wrap:anywhere}
+aside button:hover,aside button.active{background:#efdfc8}
+article p{white-space:pre-line}
+.link{margin:0 0 0 8px}
+#photos div{display:flex;gap:12px;align-items:center;margin:12px auto}
+#photos img{width:70px;height:70px;object-fit:cover}
+#photos button{min-width:36px;color:var(--red)}
+.share{border:1px dashed #c4955d;padding:14px 20px;margin:15px 0}
+.share a{margin-right:20px}
+#login{max-width:375px;padding:24px;margin:12vh auto}
+#message{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);padding:10px 26px;border-radius:28px;color:white;z-index:5;width:max-content;max-width:94vw}
+#message:empty{display:none}
+@media(max-width:740px){.wrap{display:block;margin-top:15px}aside{margin-bottom:30px}aside .primary,aside button{width:auto;display:inline-flex;margin-right:12px}#friends{max-height:150px}.top{font-size:14px}}
+</style>
+<script type="module" src="admin.js"></script>
+</head>
+<body>
+<div class="top"><a href="./" class="brand"><img src="mark.svg" width="40" alt="">冬日邮局</a><span>写信台</span></div>
+<form id="login" hidden>
+<label>管理口令<input type="password" id="key" autocomplete="current-password" required></label>
+<button class="primary">进入写信台</button>
+</form>
+<div class="wrap" hidden>
+<aside>
+<button id="new" class="primary">＋ 新写一封</button>
+<button id="mail">查看往事与回信</button>
+<h3>收信人</h3>
+<input id="search" placeholder="查找朋友" aria-label="查找朋友">
+<div id="friends"></div>
+</aside>
+<section id="inbox" hidden>
+<h2>收到的往事与回信</h2>
+<button id="refresh">刷新收件箱</button>
+<div id="letters"></div>
+</section>
+<form id="editor">
+<h2 id="title">写一封新年信</h2>
+<p>朋友从专属链接进入，输入约好的名字。好朋友还要填你单独告诉她的歌名。</p>
+<div class="share" hidden>
+<strong>专属链接</strong>
+<input id="url" aria-label="专属链接" readonly>
+<a id="preview" target="_blank" rel="noreferrer">预览礼物</a>
+<button class="link" type="button" id="copy">复制链接</button>
+<small id="local">当前链接仅限本机使用。部署到公网后，请从正式网址复制。</small>
+</div>
+<label>朋友的名字 *<input name="name" required maxlength="24" placeholder="可以写你们之间的昵称"></label>
+<label>你的落款<input name="from" maxlength="24" placeholder="简一"></label>
+<div id="personalCard" hidden>
+<h3>贺卡 · 给好朋友的信</h3>
+<label>歌名暗语<input id="newPhrase" name="phrase" maxlength="64" autocomplete="off" spellcheck="false"></label>
+<small>已设置的歌名不会显示。换歌后记得单独告诉本人，并更新本机暗语清单。</small>
+<label>唱片彩蛋 · 为什么选这首歌<textarea name="songNote" maxlength="240" placeholder="写给她的几句话。留空会隐藏小唱片。"></textarea></label>
+<small>她点开落款旁的小唱片，就能看到暗语对应的歌名和这段话。更换暗语时，记得一起修改选歌缘由。</small>
+<label>信件正文<textarea name="letter" rows="10" maxlength="6000" placeholder="留空时只显示一封在路上的信。"></textarea></label>
+<small>开头的称呼和结尾的落款会自动加上。换行和空行都会保留。</small>
+<label>随卡附诗（可选）<textarea name="poem" maxlength="350" placeholder="可附上诗名、作者与译者。"></textarea></label>
+</div>
+<details id="commonCard" hidden><summary>普通朋友 · 查看统一的新年祝福</summary>
+<small>这段话会显示在「新年祝福」页，没有单独的贺卡页。</small>
+<p id="commonText" style="white-space:pre-line"></p></details>
+<label>我们的回忆 <small>最多 8 张照片，选择后可以加说明，保存时才上传。</small>
+<input type="file" multiple accept="image/*" id="files">
+</label>
+<div id="photos"></div>
+<label><input id="hideAlbum" type="checkbox" style="width:auto;display:inline"> 跳过相册，直接读往事</label>
+<label>一起做过的事<small>每行一件。竖线后可以写补充说明。朋友也能在这本回忆册里续写，寄出的内容可在「查看往事与回信」中查看。</small>
+<textarea name="events" maxlength="600" placeholder="去看海｜记得那天我们走了两万步。&#10;听演唱会｜散场时我们还在哼最后一首歌。"></textarea></label>
+<label>下一次见面想做什么？<small>会显示在回忆册下方。</small>
+<input name="plan" maxlength="90" placeholder="我想陪你去上次没赶上的花市。"></label>
+<h3>赠书</h3>
+<small>每本书会自动附上简介。需要时可以单独写赠语替换它，清空就能恢复简介。不选书时，普通朋友随机收到三本不同的书，好朋友收到一篇原创短篇。</small>
+<div id="shelf">
+<select aria-label="第一本赠书"></select>
+<select aria-label="第二本赠书"></select>
+<select aria-label="第三本赠书"></select>
+</div>
+<label id="storyLabel">赠书 · 原创短篇<select name="book"><option value="">按名字选择</option><option value="0">慢一点的钟</option><option value="1">海的回信</option><option value="2">星期天的灯</option></select></label>
+<button class="primary" id="save">保存并生成链接</button>
+</form></div>
+<p id="message" role="status"></p>
+</body></html>
